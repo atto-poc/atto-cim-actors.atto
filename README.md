@@ -34,3 +34,7 @@ The C17 broker in `native/` adds thread-safe generation snapshots, one-shot comm
 ## Guest and forced-overlap qualification
 
 See [guest qualification](docs/guest.md) for the independent scalar Atto actor fixture and fail-closed LLVM runner. The native C test now forces actual generation overlap between output rows. The abstract concurrent model is executable via `python -m formal.concurrent_lifecycle`.
+
+## Persistent weight reference
+
+The POSIX [two-bank weight store](docs/persistence.md) validates committed generations and rejects stale publishers. It is exercised by process-exit injection and competing-writer tests in the existing reference workflow; physical MRAM, durable actor mailboxes and native broker integration remain separate work.
