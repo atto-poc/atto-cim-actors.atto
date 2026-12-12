@@ -22,3 +22,7 @@ jobs:
         run: |
           gcc -std=c17 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=thread native/cim.c native/test.c -o /tmp/cim-native-tsan
           /tmp/cim-native-tsan
+      - name: Native versus Python differential oracle
+        run: |
+          gcc -std=c17 -O2 -Wall -Wextra -Werror -pthread -shared -fPIC native/cim.c -o /tmp/libcim.so
+          PYTHONPATH=. python3 tests/native_differential.py /tmp/libcim.so
