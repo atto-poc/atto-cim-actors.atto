@@ -8,6 +8,11 @@
 #define JOBS 8u
 #define CELLS (DIM * DIM)
 
+#ifdef CIM_TEST_GATE
+/* Test-only synchronization; never enabled in the production build. */
+extern void cim_test_after_row(cim_ticket ticket, size_t row);
+#endif
+
 enum job_state { FREE, QUEUED, RUNNING };
 struct tile { uint64_t owner, generation; size_t rows, cols; int8_t w[CELLS]; };
 struct job { enum job_state state; uint64_t owner, serial; size_t tile, rows, cols; int8_t w[CELLS], x[DIM]; };
@@ -104,6 +109,9 @@ cim_status cim_execute(cim_broker *b, uint64_t caller, cim_ticket ticket, int32_
         int32_t acc = 0;
         for (size_t c = 0; c < j->cols; ++c) acc += (int32_t)j->w[r * j->cols + c] * j->x[c];
         out[r] = acc;
+#ifdef CIM_TEST_GATE
+        cim_test_after_row(ticket, r);
+#endif
     }
     pthread_mutex_lock(&b->mu);
     memset(j, 0, sizeof *j);

@@ -1,0 +1,16 @@
+// Direct actor state writes outside critical access must reject (E_SEALED).
+use namespace cim_fixture;
+declare actor Crossbar;
+define actor Crossbar as
+    let int weight = 3;
+    receive(ActorMail<int> mail): void {
+        self.weight = mail.value;
+        return;
+    }
+end
+mtd (mut self: Crossbar) unused(int value): int { return value; }
+pub fnc main(): int {
+    val worker = spawn Crossbar();
+    worker.send(5);
+    return 0;
+}

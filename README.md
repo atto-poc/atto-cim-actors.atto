@@ -30,3 +30,7 @@ Host CI is a reference check only. Native Atto, HDL, ASIC, FPGA and physical MRA
 ## Native reference adapter
 
 The C17 broker in `native/` adds thread-safe generation snapshots, one-shot command settlement and bounded resources. See [native ABI and qualification](docs/native.md). This remains CPU software, not MRAM hardware or compiled Atto guest execution.
+
+## Guest and forced-overlap qualification
+
+See [guest qualification](docs/guest.md) for the independent scalar Atto actor fixture and fail-closed LLVM runner. The native C test now forces actual generation overlap between output rows. The abstract concurrent model is executable via `python -m formal.concurrent_lifecycle`.

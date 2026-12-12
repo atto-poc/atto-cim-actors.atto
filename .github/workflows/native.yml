@@ -26,3 +26,13 @@ jobs:
         run: |
           gcc -std=c17 -O2 -Wall -Wextra -Werror -pthread -shared -fPIC native/cim.c -o /tmp/libcim.so
           PYTHONPATH=. python3 tests/native_differential.py /tmp/libcim.so
+      - name: Deterministic mid-computation cutovers (GCC, ASan/UBSan, TSan)
+        run: |
+          gcc -DCIM_TEST_GATE -std=c17 -O2 -Wall -Wextra -Werror -pthread native/cim.c native/test_overlap.c -o /tmp/cim-overlap
+          timeout 15 /tmp/cim-overlap
+          clang -DCIM_TEST_GATE -std=c17 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer native/cim.c native/test_overlap.c -o /tmp/cim-overlap-san
+          ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 timeout 15 /tmp/cim-overlap-san
+          gcc -DCIM_TEST_GATE -std=c17 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=thread native/cim.c native/test_overlap.c -o /tmp/cim-overlap-tsan
+          timeout 15 /tmp/cim-overlap-tsan
+      - name: Finite abstract concurrent lifecycle
+        run: python3 -m formal.concurrent_lifecycle
