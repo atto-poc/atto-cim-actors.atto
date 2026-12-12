@@ -26,3 +26,7 @@ Actor identities in the host model are trusted caller labels, not authenticated 
 
 ## Qualification
 Host CI is a reference check only. Native Atto, HDL, ASIC, FPGA and physical MRAM must be qualified independently. A successful host test does not certify hardware isolation or compiler/runtime parity.
+
+## Native reference adapter
+
+The C17 broker in `native/` adds thread-safe generation snapshots, one-shot command settlement and bounded resources. See [native ABI and qualification](docs/native.md). This remains CPU software, not MRAM hardware or compiled Atto guest execution.

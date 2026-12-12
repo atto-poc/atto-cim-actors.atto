@@ -1,0 +1,24 @@
+name: CIM native reference
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: GCC optimized
+        run: |
+          gcc -std=c17 -O2 -Wall -Wextra -Werror -pthread native/cim.c native/test.c -o /tmp/cim-native
+          /tmp/cim-native
+      - name: Clang ASan and UBSan
+        run: |
+          clang -std=c17 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined native/cim.c native/test.c -o /tmp/cim-native-san
+          ASAN_OPTIONS=detect_leaks=1 /tmp/cim-native-san
+      - name: ThreadSanitizer
+        run: |
+          gcc -std=c17 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=thread native/cim.c native/test.c -o /tmp/cim-native-tsan
+          /tmp/cim-native-tsan
