@@ -1,0 +1,13 @@
+schema_version = "1"
+
+[project]
+name = "atto-cim-actors"
+version = "0.1.0-draft"
+root = "."
+
+[source]
+roots = ["src"]
+import_paths = []
+
+[entrypoints]
+main = "src/main.atto"

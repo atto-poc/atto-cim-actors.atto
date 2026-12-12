@@ -1,0 +1,16 @@
+// Prospective isolated actor kernel, not yet compiler-qualified.
+// This deliberately has no device API or fabricated hardware access.
+define isoactor FixedCrossbarActor as
+  receive(ActorMail<int> mail): void {
+    // Bound before multiplication to preserve signed int8 input contract.
+    if mail.value < -128 || mail.value > 127; then
+      stdio.println("CIM_INPUT_REJECTED");
+      self.end();
+      return;
+    fi
+    val int result = 2 * mail.value + 3 * mail.value;
+    stdio.println(result);
+    self.end();
+    return;
+  }
+end

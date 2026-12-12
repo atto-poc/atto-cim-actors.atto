@@ -1,5 +1,28 @@
-# atto-cim-actors.atto
+# Atto CIM actors
 
-Compute-in-memory actors: MRAM crossbars, explicit ownership, deterministic reference execution, and generation-safe resource lifetimes.
+An actor-oriented compute-in-memory proof of concept, starting with MRAM crossbars and a portable reference model. No physical MRAM device or analog accuracy is claimed.
 
-Initial repository; implementation qualification is tracked separately.
+## Run
+From the repository root with Python 3.11+:
+```sh
+python -m unittest discover -s tests -v
+python -m formal.check
+python -m reference.demo
+```
+The Python implementation is a **host reference**, not Atto guest execution. The Atto package contains a fixed-size arithmetic fixture and an isolated actor sketch; compile/run qualification is pending. CI independently runs the host tests and bounded lifecycle exploration.
+
+## Contract
+A trusted broker grants a tile to one actor principal. Signed int8 weights and activations produce exact int32 outputs in the digital model (at most 256 columns); no implicit saturation or approximate substitution. Generation capabilities become stale on release or publication. Submitted commands lease immutable weight snapshots; upgrades may publish new weights while old commands remain valid. Release is denied while any command remains in flight. Finishing a command consumes its one-shot ticket. Rejected operations leave state unchanged.
+
+Actor identities in the host model are trusted caller labels, not authenticated identities. The broker is single-threaded: its calls are serialized mailbox turns. Python introspection is not a security boundary. No real DMA, NVM durability, secure physical erasure, or nonblocking driver is implemented.
+
+## Layout
+- `reference/`: runnable serialized broker and two-stage inference example.
+- `src/`: Atto exact integer kernel and prospective isolated actor integration.
+- `tests/`: arithmetic, ownership, invalid input, generation and replay tests.
+- `formal/`: bounded exhaustive lifecycle exploration using the executable reference.
+- `docs/architecture.md`: hardware abstraction, fault model and next milestones.
+- `BACKENDS.json`: explicit execution status per compiler.
+
+## Qualification
+Host CI is a reference check only. Native Atto, HDL, ASIC, FPGA and physical MRAM must be qualified independently. A successful host test does not certify hardware isolation or compiler/runtime parity.
