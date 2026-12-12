@@ -36,3 +36,7 @@ jobs:
           timeout 15 /tmp/cim-overlap-tsan
       - name: Finite abstract concurrent lifecycle
         run: python3 -m formal.concurrent_lifecycle
+      - name: Actual native broker persistence and restart
+        run: |
+          gcc -std=c17 -O2 -Wall -Wextra -Werror -pthread -shared -fPIC native/cim.c -o /tmp/libcim-persistent.so
+          PYTHONPATH=. python3 tests/native_persistence.py /tmp/libcim-persistent.so -v

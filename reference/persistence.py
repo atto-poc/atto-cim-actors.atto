@@ -118,20 +118,27 @@ class WeightStore:
             raise StoreError("invalid or exhausted generation")
         new_weights = weights(new_weights)
         with self._lock():
-            state = self._load()
-            if state is None:
-                current, bank = 0, 0
-            else:
-                m, old = state
-                current, bank = m["generation"], 1 - m["bank"]
-                if (len(old), len(old[0])) != (len(new_weights), len(new_weights[0])):
-                    raise StoreError("incompatible shape")
-            if current != expected_generation:
-                raise StoreError("stale generation")
-            generation = current + 1
-            data = encode({"generation": generation, "weights": new_weights})
-            self._replace(f"bank{bank}", data, hook)
-            manifest = encode({"version": 1, "bank": bank, "generation": generation,
-                               "sha256": hashlib.sha256(data).hexdigest()})
-            self._replace("manifest", manifest, hook)
-            return generation
+            return self._commit_locked(expected_generation, new_weights, hook)
+
+    def _commit_locked(self, expected_generation, new_weights, hook):
+        # Internal only: caller owns the store's exclusive flock.
+        if type(expected_generation) is not int or not 0 <= expected_generation < MAX_GENERATION:
+            raise StoreError("invalid or exhausted generation")
+        new_weights = weights(new_weights)
+        state = self._load()
+        if state is None:
+            current, bank = 0, 0
+        else:
+            m, old = state
+            current, bank = m["generation"], 1 - m["bank"]
+            if (len(old), len(old[0])) != (len(new_weights), len(new_weights[0])):
+                raise StoreError("incompatible shape")
+        if current != expected_generation:
+            raise StoreError("stale generation")
+        generation = current + 1
+        data = encode({"generation": generation, "weights": new_weights})
+        self._replace(f"bank{bank}", data, hook)
+        manifest = encode({"version": 1, "bank": bank, "generation": generation,
+                           "sha256": hashlib.sha256(data).hexdigest()})
+        self._replace("manifest", manifest, hook)
+        return generation

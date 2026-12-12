@@ -38,3 +38,7 @@ See [guest qualification](docs/guest.md) for the independent scalar Atto actor f
 ## Persistent weight reference
 
 The POSIX [two-bank weight store](docs/persistence.md) validates committed generations and rejects stale publishers. It is exercised by process-exit injection and competing-writer tests in the existing reference workflow; physical MRAM, durable actor mailboxes and native broker integration remain separate work.
+
+## Persistent native coordinator
+
+The POSIX host coordinator loads committed weights into the real C17 broker, holds the store lock, reserves a durable per-store runtime epoch and fences admission on ambiguous publication. See [integration contract and executed evidence](docs/coordinator.md). It is not an Atto guest adapter or persistent mailbox.
