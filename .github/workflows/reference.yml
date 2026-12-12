@@ -16,3 +16,5 @@ jobs:
         run: python3 -m formal.check
       - name: Two-stage inference demonstration
         run: python3 -m reference.demo
+      - name: Crash-order reference and negative mutation
+        run: python3 -m formal.persistence_order

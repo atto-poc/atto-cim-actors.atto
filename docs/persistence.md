@@ -11,3 +11,7 @@ Run `python -m unittest discover -s tests -p test_persistence.py -v` from the ro
 ## Next gate
 
 Introduce a coordinator connecting committed generation to the native broker, with failure fencing between persistent publication and runtime activation. Test process restart with fresh runtime capability epochs, never replay uncertain in-flight commands, and add an MRAM-specific adapter with independently verified flush and power-fault semantics.
+
+## Finite ordering model
+
+`python -m formal.persistence_order` independently explores crash outcomes before and after each rename/directory-sync boundary under the stated atomic rename and durable fsync assumptions. Locally: five rounds, 200 crash outcomes, 11 final states; all recover the old or new committed version, and acknowledged publication survives. A deliberately removed bank durability barrier produces a manifest pointing to an incomplete bank, demonstrating nonvacuous sensitivity. This is a finite abstract ordering check, not filesystem refinement or power-cut evidence. Exact tested model blob: d1ed9aaa88496679df24972a905ea095d579a498.
