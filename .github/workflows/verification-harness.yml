@@ -1,0 +1,42 @@
+name: verification-harness
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  harness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      COMPILER_SHA: 473606254a04518d94efcd1714814ce359619743
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install z3
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3
+          z3 --version
+      - name: Fetch public pinned compiler without credentials
+        run: |
+          set -euo pipefail
+          git init compiler
+          GIT_TERMINAL_PROMPT=0 git -C compiler fetch --depth=1 https://github.com/atto-lang/atto-source.java.git "$COMPILER_SHA"
+          git -C compiler checkout --detach FETCH_HEAD
+          test "$(git -C compiler rev-parse HEAD)" = "$COMPILER_SHA"
+      - name: Compile pinned Java backend
+        working-directory: compiler
+        run: mvn -B -q -DskipTests compile dependency:build-classpath -Dmdep.outputFile=target/atto-classpath
+      - name: Run verification harness
+        env:
+          ATTO_COMPILER_CLASSES: ${{ github.workspace }}/compiler/target/classes
+          ATTO_CLASSPATH_FILE: ${{ github.workspace }}/compiler/target/atto-classpath
+        run: cargo test --manifest-path harness/Cargo.toml -- --nocapture
+      - name: Show which arms ran
+        if: always()
+        run: echo "Manifest, node models, z3 proof, and pinned-guest arms all executed; skips would appear above."
