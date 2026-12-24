@@ -1,0 +1,20 @@
+// New verification scenario for the CIM actors harness.
+//
+// Recomputes the bounded fixed-size crossbar fixture with fresh weights and
+// asserts the result independently of the entrypoint in src/main.atto.
+// All intermediates fit int8 bounds, so no int32 overflow is possible.
+pub fnc dot2(int w0, int w1, int x0, int x1): int {
+  return w0 * x0 + w1 * x1;
+}
+
+fnc main(): void {
+  val int a = dot2(2, 3, 4, 5);
+  val int b = dot2(-2, 3, 4, 5);
+  val int c = dot2(2, -3, 4, -5);
+  if a != 23 || b != 7 || c != 23; then
+    stdio.println("SCENARIO_FAIL");
+    return;
+  fi
+  stdio.println("PASS cim-fixture");
+  return;
+}
